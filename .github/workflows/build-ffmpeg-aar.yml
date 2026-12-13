@@ -34,7 +34,7 @@ jobs:
         working-directory: media/libraries/decoder_ffmpeg/src/main/jni
         run: |
           ./build_ffmpeg.sh \
-            "$PWD/.." "$ANDROID_HOME/ndk/27.2.12479018" "linux-x86_64" \
+            "$PWD/.." "$ANDROID_HOME/ndk/27.2.12479018" "linux-x86_64" 21 \
             aac ac3 eac3 dca mlp truehd mp2 mp3 flac opus vorbis pcm_mulaw pcm_alaw
 
       - name: Package exact LGPL FFmpeg source archive
@@ -43,6 +43,7 @@ jobs:
           cat <<EOF > BUILD_INFO.txt
           Media3 Version: 1.9.0
           NDK Version: 27.2.12479018
+          Android ABI Level: 21
           License: LGPLv2.1+ (built without --enable-gpl)
           Enabled Audio Decoders: aac ac3 eac3 dca mlp truehd mp2 mp3 flac opus vorbis pcm_mulaw pcm_alaw
           EOF
