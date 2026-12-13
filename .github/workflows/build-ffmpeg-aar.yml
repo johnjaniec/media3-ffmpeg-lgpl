@@ -1,0 +1,59 @@
+name: Build Media3 1.9.0 LGPL FFmpeg AAR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y yasm nasm pkg-config
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android NDK r27c
+        run: |
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018"
+
+      - name: Clone Media3 1.9.0
+        run: |
+          git clone --depth 1 --branch 1.9.0 https://github.com
+
+      - name: Build LGPL FFmpeg native libraries
+        working-directory: media/libraries/decoder_ffmpeg/src/main/jni
+        run: |
+          ./build_ffmpeg.sh \
+            "$PWD/.." "$ANDROID_HOME/ndk/27.2.12479018" "linux-x86_64" \
+            aac ac3 eac3 dca mlp truehd mp2 mp3 flac opus vorbis pcm_mulaw pcm_alaw
+
+      - name: Package exact LGPL FFmpeg source archive
+        working-directory: media/libraries/decoder_ffmpeg/src/main/jni
+        run: |
+          cat <<EOF > BUILD_INFO.txt
+          Media3 Version: 1.9.0
+          NDK Version: 27.2.12479018
+          License: LGPLv2.1+ (built without --enable-gpl)
+          Enabled Audio Decoders: aac ac3 eac3 dca mlp truehd mp2 mp3 flac opus vorbis pcm_mulaw pcm_alaw
+          EOF
+          tar -czf ~/ffmpeg-media3-1.9.0-lgpl-source.tar.gz ffmpeg BUILD_INFO.txt
+
+      - name: Assemble Release AAR
+        working-directory: media
+        run: ./gradlew :lib-decoder-ffmpeg:assembleRelease
+
+      - name: Publish AAR & LGPL Source to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.9.0-lgpl
+          name: Media3 1.9.0 LGPL FFmpeg AAR & Source
+          files: |
+            media/libraries/decoder_ffmpeg/buildout/outputs/aar/lib-decoder-ffmpeg-release.aar
+            ~/ffmpeg-media3-1.9.0-lgpl-source.tar.gz
