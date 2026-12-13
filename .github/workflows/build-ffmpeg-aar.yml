@@ -24,8 +24,11 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018"
 
       - name: Clone Media3 1.9.0
-        run: |
-          git clone --depth 1 --branch 1.9.0 https://github.com
+        uses: actions/checkout@v4
+        with:
+          repository: androidx/media
+          ref: 1.9.0
+          path: media
 
       - name: Build LGPL FFmpeg native libraries
         working-directory: media/libraries/decoder_ffmpeg/src/main/jni
