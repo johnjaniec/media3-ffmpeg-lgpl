@@ -30,6 +30,11 @@ jobs:
           ref: 1.9.0
           path: media
 
+      - name: Clone FFmpeg source into jni/ffmpeg
+        working-directory: media/libraries/decoder_ffmpeg/src/main/jni
+        run: |
+          git clone --depth 1 --branch release/6.0 git://source.ffmpeg.org/ffmpeg ffmpeg
+
       - name: Build LGPL FFmpeg native libraries
         working-directory: media/libraries/decoder_ffmpeg/src/main/jni
         run: |
@@ -40,8 +45,11 @@ jobs:
       - name: Package exact LGPL FFmpeg source archive
         working-directory: media/libraries/decoder_ffmpeg/src/main/jni
         run: |
+          FFMPEG_COMMIT=$(git -C ffmpeg rev-parse HEAD)
           cat <<EOF > BUILD_INFO.txt
           Media3 Version: 1.9.0
+          FFmpeg Branch: release/6.0
+          FFmpeg Commit: $FFMPEG_COMMIT
           NDK Version: 27.2.12479018
           Android ABI Level: 21
           License: LGPLv2.1+ (built without --enable-gpl)
